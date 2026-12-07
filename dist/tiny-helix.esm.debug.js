@@ -357,6 +357,9 @@ class CommandEncoder {
     get _inner() {
         return this._encoder;
     }
+    copyBufferToBuffer(source, sourceOffset, target, targetOffset, size) {
+        this._encoder.copyBufferToBuffer(source._inner, sourceOffset, target._inner, targetOffset, size);
+    }
 }
 
 
@@ -2725,6 +2728,28 @@ class Buffer {
             return;
         }
         this._ctx.device.queue.writeBuffer(this._inner, 0, this.data);
+    }
+    /**
+     * Read the buffer contents back to the CPU. The buffer must have been created with
+     * `BufferUsage.MapRead`. The range is mapped, copied into a new ArrayBuffer and unmapped
+     * again, so the returned data remains valid after the call.
+     * @param offset Byte offset to start reading from. Must be a multiple of 8.
+     * @param size Number of bytes to read. Must be a multiple of 4. Defaults to the rest of the buffer.
+     */
+    async read(offset = 0, size = this.size - offset) {
+        if (!(this._inner.usage & BufferUsage.MapRead)) {
+            throw new Error("Buffer.read() requires a buffer created with BufferUsage.MapRead.");
+        }
+        if (this._inner.mapState !== "unmapped") {
+            throw new Error(`Buffer.read() called while the buffer is ${this._inner.mapState}.`);
+        }
+        await this._inner.mapAsync(GPUMapMode.READ, offset, size);
+        try {
+            return this._inner.getMappedRange(offset, size).slice(0);
+        }
+        finally {
+            this._inner.unmap();
+        }
     }
     _getBufferResource() {
         return { buffer: this._inner };

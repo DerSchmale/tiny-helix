@@ -81,4 +81,9 @@ export class CommandEncoder {
     {
         return this._encoder;
     }
+
+    copyBufferToBuffer(source: Buffer, sourceOffset: number, target: Buffer, targetOffset: number, size: number)
+    {
+        this._encoder.copyBufferToBuffer(source._inner, sourceOffset, target._inner, targetOffset, size);
+    }
 }

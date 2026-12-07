@@ -79,5 +79,13 @@ export declare class Buffer implements IBuffer {
     /** Size of the GPU buffer in bytes. */
     get size(): number;
     uploadData(): void;
+    /**
+     * Read the buffer contents back to the CPU. The buffer must have been created with
+     * `BufferUsage.MapRead`. The range is mapped, copied into a new ArrayBuffer and unmapped
+     * again, so the returned data remains valid after the call.
+     * @param offset Byte offset to start reading from. Must be a multiple of 8.
+     * @param size Number of bytes to read. Must be a multiple of 4. Defaults to the rest of the buffer.
+     */
+    read(offset?: number, size?: number): Promise<ArrayBuffer>;
     _getBufferResource(): GPUBindingResource;
 }

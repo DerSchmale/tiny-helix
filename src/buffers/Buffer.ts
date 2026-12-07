@@ -139,6 +139,32 @@ export class Buffer implements IBuffer {
         this._ctx.device.queue.writeBuffer(this._inner, 0, this.data);
     }
 
+    /**
+     * Read the buffer contents back to the CPU. The buffer must have been created with
+     * `BufferUsage.MapRead`. The range is mapped, copied into a new ArrayBuffer and unmapped
+     * again, so the returned data remains valid after the call.
+     * @param offset Byte offset to start reading from. Must be a multiple of 8.
+     * @param size Number of bytes to read. Must be a multiple of 4. Defaults to the rest of the buffer.
+     */
+    async read(offset: number = 0, size: number = this.size - offset): Promise<ArrayBuffer>
+    {
+        if (!(this._inner.usage & BufferUsage.MapRead)) {
+            throw new Error("Buffer.read() requires a buffer created with BufferUsage.MapRead.");
+        }
+
+        if (this._inner.mapState !== "unmapped") {
+            throw new Error(`Buffer.read() called while the buffer is ${this._inner.mapState}.`);
+        }
+
+        await this._inner.mapAsync(GPUMapMode.READ, offset, size);
+        try {
+            return this._inner.getMappedRange(offset, size).slice(0);
+        }
+        finally {
+            this._inner.unmap();
+        }
+    }
+
     _getBufferResource(): GPUBindingResource {
         return { buffer: this._inner };
     }

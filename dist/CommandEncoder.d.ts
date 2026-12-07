@@ -49,4 +49,5 @@ export declare class CommandEncoder {
      */
     submit(): void;
     get _inner(): GPUCommandEncoder;
+    copyBufferToBuffer(source: Buffer, sourceOffset: number, target: Buffer, targetOffset: number, size: number): void;
 }
